@@ -55,8 +55,13 @@ class GitDeliverer:
     async def run(self, item: WorkItem, spec: Spec, review: ReviewReport, repo: Path) -> str:
         branch = branch_name(item)
         body = pr_body(item, spec, review)
-        _git(repo, "switch", "-c", branch)
-        _git(repo, "add", "-A", "--", ".", ":(exclude).runs")
+        exists = subprocess.run(
+            ["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"], cwd=repo, capture_output=True
+        ).returncode == 0
+        _git(repo, "switch", branch) if exists else _git(repo, "switch", "-c", branch)
+        _git(repo, "add", "-A")
+        # run artifacts must never ship in the PR, whether or not the repo gitignores .runs
+        subprocess.run(["git", "reset", "-q", "--", ".runs"], cwd=repo, capture_output=True)
         _git(repo, "commit", "-m", f"{item.id}: {item.title}\n\nImplemented by agentic-hub from spec.")
         body_file = repo / ".runs" / item.id / "pr_body.md"
         body_file.parent.mkdir(parents=True, exist_ok=True)

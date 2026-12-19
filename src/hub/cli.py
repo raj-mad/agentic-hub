@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import sys
 from pathlib import Path
 
 from .adapters import make_adapter
@@ -35,6 +36,8 @@ async def _run(args: argparse.Namespace) -> int:
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
     p = argparse.ArgumentParser(prog="hub")
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run a story end to end")

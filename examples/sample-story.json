@@ -1,7 +1,7 @@
 {
   "id": "DEMO-1",
   "title": "Add slugify utility",
-  "description": "Provide slugify(text) that converts a title into a URL-safe slug.",
+  "description": "Provide a Python function slugify(text) in src/slugify.py that converts a title into a URL-safe slug. Only ASCII letters and digits are kept; every other character, including non-ASCII letters, counts as a separator.",
   "acceptance_criteria": [
     "Lowercases the input and replaces runs of non-alphanumerics with a single hyphen",
     "Trims leading and trailing hyphens",

@@ -38,6 +38,34 @@ def _scoped_permission(repo: Path, write_dirs: list[str]):
     return can_use_tool
 
 
+def build_options(
+    *,
+    system: str,
+    repo: Path,
+    write_dirs: list[str],
+    output: type[BaseModel] | None,
+    max_turns: int,
+    max_budget_usd: float | None,
+    model: str | None,
+) -> ClaudeAgentOptions:
+    tools = READ_TOOLS + (WRITE_TOOLS if write_dirs else [])
+    return ClaudeAgentOptions(
+        system_prompt=system,
+        cwd=str(repo),
+        tools=tools,
+        # Only read tools are pre-approved. Write/Edit must NOT be listed here: an allowed_tools entry
+        # auto-approves before can_use_tool runs, which would bypass the write-directory scope.
+        allowed_tools=list(READ_TOOLS),
+        disallowed_tools=FORBIDDEN + ["Bash"],
+        can_use_tool=_scoped_permission(repo, write_dirs),
+        max_turns=max_turns,
+        max_budget_usd=max_budget_usd,
+        model=model,
+        setting_sources=[],  # do not inherit user/project settings into spokes
+        output_format={"type": "json_schema", "schema": output.model_json_schema()} if output else None,
+    )
+
+
 async def run_agent(
     *,
     prompt: str,
@@ -52,21 +80,11 @@ async def run_agent(
     """Run one spoke session. Read-only unless write_dirs is given. Structured output if `output` set.
     One retry on invalid structured output, then raise."""
     write_dirs = write_dirs or []
-    tools = READ_TOOLS + (WRITE_TOOLS if write_dirs else [])
     last_err = ""
     for attempt in range(2):
-        opts = ClaudeAgentOptions(
-            system_prompt=system,
-            cwd=str(repo),
-            tools=tools,
-            allowed_tools=tools,
-            disallowed_tools=FORBIDDEN + ["Bash"],
-            can_use_tool=_scoped_permission(repo, write_dirs),
-            max_turns=max_turns,
-            max_budget_usd=max_budget_usd,
-            model=model,
-            setting_sources=[],  # do not inherit user/project settings into spokes
-            output_format={"type": "json_schema", "schema": output.model_json_schema()} if output else None,
+        opts = build_options(
+            system=system, repo=repo, write_dirs=write_dirs, output=output,
+            max_turns=max_turns, max_budget_usd=max_budget_usd, model=model,
         )
         text, structured = "", None
         async for msg in query(prompt=prompt + (f"\n\nPrevious attempt failed: {last_err}" if last_err else ""), options=opts):
