@@ -1,0 +1,22 @@
+tracker:
+  kind: jira            # jira | ado | file
+  # Credentials come from env: JIRA_BASE_URL, JIRA_EMAIL, JIRA_TOKEN | ADO_ORG_URL, ADO_PROJECT, ADO_PAT
+
+repo:
+  path: .
+  test_command: ["python", "-m", "pytest", "-q"]
+  src_dirs: ["src"]
+  test_dirs: ["tests"]
+
+limits:
+  impl_loops: 3         # max implement->test cycles before escalation
+  review_rounds: 2      # max review->fix rounds
+  max_budget_usd: 10.0  # per run
+
+review:
+  lenses: [security, no_slop, quality, chaos]
+  block_on: [critical, high]
+
+delivery:
+  require_approval: true   # human approves before any remote write
+  base_branch: main

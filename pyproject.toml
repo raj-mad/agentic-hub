@@ -1,0 +1,33 @@
+[project]
+name = "agentic-hub"
+version = "0.1.0"
+description = "Hub-and-spoke agentic framework: story -> spec -> tests -> implementation -> parallel review -> PR"
+requires-python = ">=3.12"
+dependencies = [
+  "claude-agent-sdk",
+  "pydantic>=2",
+  "pyyaml",
+  "httpx",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio"]
+
+[project.scripts]
+hub = "hub.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hub = ["lenses/*.md", "prompts/*.md"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,11 @@
+{
+  "id": "DEMO-1",
+  "title": "Add slugify utility",
+  "description": "Provide slugify(text) that converts a title into a URL-safe slug.",
+  "acceptance_criteria": [
+    "Lowercases the input and replaces runs of non-alphanumerics with a single hyphen",
+    "Trims leading and trailing hyphens",
+    "Returns an empty string for input with no alphanumerics"
+  ],
+  "source": "file"
+}
