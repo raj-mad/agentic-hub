@@ -72,7 +72,10 @@ async def run_agent(
         async for msg in query(prompt=prompt + (f"\n\nPrevious attempt failed: {last_err}" if last_err else ""), options=opts):
             if isinstance(msg, ResultMessage):
                 if msg.is_error:
-                    raise AgentError(f"agent failed: {msg.subtype} {msg.errors}")
+                    raise AgentError(
+                        f"agent failed: {msg.subtype} status={msg.api_error_status} "
+                        f"errors={msg.errors} result={msg.result}"
+                    )
                 text, structured = msg.result or "", msg.structured_output
         if output is None:
             return text
